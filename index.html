@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Queen</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        :root {
+            --accent: #58A1D3;
+            --love: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: #ed7575;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* الفيديو والطبقة العلوية */
+        #bg-video {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -3; object-fit: cover;
+            filter: brightness(0.4);
+        }
+
+        /* تأثير القلوب المتساقطة */
+        .heart-particle {
+            position: fixed;
+            color: var(--love);
+            user-select: none;
+            z-index: -1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* شاشة الدخول */
+        #lock-screen {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-card {
+            background: var(--glass);
+            padding: 50px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            box-shadow: 0 0 30px rgba(88, 161, 211, 0.2);
+            transform: translateY(0);
+            transition: 0.5s;
+        }
+
+        input {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            padding: 12px 25px;
+            color: #fff;
+            font-size: 1.2rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { box-shadow: 0 0 15px var(--accent); }
+
+        /* العناصر التفاعلية */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .card {
+            background: var(--glass);
+            border-radius: 25px;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .card:hover {
+            transform: scale(1.03) rotate(1deg);
+            border-color: var(--love);
+            box-shadow: 0 10px 40px rgba(255, 77, 109, 0.3);
+        }
+
+        .card img, .card video {
+            width: 100%;
+            height: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+        }
+
+        /* keep every final media consistent as well */
+        .grid .card:last-child img,
+        .grid .card:last-child video {
+            height: 280px;
+            max-height: 280px;
+        }
+
+        /* smooth fade-in for images and videos */
+        .card img, .card video {
+            transition: opacity 0.6s ease;
+            opacity: 0;
+        }
+        .card img.loaded,
+        .card video.loaded {
+            opacity: 1;
+        }
+
+        .card img.loaded {
+            opacity: 1;
+        }
+
+        .caption {
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            text-align: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .caption.hidden {
+            opacity: 0;
+        }
+
+        audio {
+            width: 100%;
+            background: linear-gradient(45deg, var(--glass), rgba(88, 161, 211, 0.2));
+            border-radius: 25px;
+            padding: 10px;
+            box-shadow: 0 0 15px rgba(88, 161, 211, 0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            filter: drop-shadow(0 0 10px rgba(255, 77, 109, 0.2));
+            animation: audioGlow 2s infinite alternate;
+        }
+
+        @keyframes audioGlow {
+            from { box-shadow: 0 0 15px rgba(88, 161, 211, 0.3); }
+            to { box-shadow: 0 0 25px rgba(88, 161, 211, 0.6); }
+        }
+
+        /* زر الواتساب النابض */
+        .wa-btn {
+            background: #25d366;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #main-content, #video-page { display: none; }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop id="bg-video">
+        <source src="romantic-bg.mp4" type="video/mp4">
+    </video>
+
+    <div id="lock-screen" class="animate__animated animate__fadeIn">
+        <div class="login-card">
+            <h1 class="animate__animated animate__heartBeat animate__infinite">❤️</h1>
+            <h2 style="margin-bottom: 25px;">  رحلاتنا التى لا تنتهي</h2>
+            <input type="password" id="pass" placeholder="Password is 1">
+            <br><br>
+            <button onclick="unlock()" class="wa-btn" style="background: var(--accent); animation: none;">جاهزه؟</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <h6 id="quote" align="center" style="font-size: 4rem; margin-top: 50px;" class="animate__animated animate__zoomIn"></h6>
+        <p align="center" style="font-size: 1.2rem; margin-bottom: 30px;">"أنتِ نعمة الله التي لا تُقدّر بثمن، يا أغلى قلب في الدنيا"...</p>
+        <div class="grid">
+            <div class="card animate__animated animate__fadeInUp" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <audio src="dodo/9.mpeg" controls></audio>
+                <div class="caption">أغنيتنا المفضلة 🎵</div>
+            </div> <br>
+            <div class="card animate__animated animate__fadeInUp" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <img src="dodo/12.jpeg">
+                <div class="caption">أنتِ النبض الذي يحيي قلبي، وسر السعادة في أيامي..</div>
+            </div>
+            <div class="card animate__animated animate__fadeInUp">
+                <img src="dodo/2.jpg">
+                <div class="caption">في عينيكِ أجد وطني، وسلامي، وأماني..</div>
+            </div>
+            <div class="card animate__animated animate__fadeInUp" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <img src="dodo/3.jpg">
+                <div class="caption">أنتِ الحلم الذي طالما تمنيته، والحمد لله الذي جعلني أحيا معكِ ..</div>
+            </div>
+            <div class="card animate__animated animate__fadeInUp" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <img src="dodo/11.jpeg"
+                 width: 100%;
+                 height: 100%;>
+                <div class="caption">   قربكِ حياة، وبعدكِ منفى.. يا أجمل ما أهداني القدر..</div>
+            </div>
+        </div>
+
+        <center>
+            <button onclick="goNext()" class="wa-btn" style="background: var(--love);">صفحة الفيديوهات 🎥</button>
+        </center>
+    </div>
+
+    <div id="video-page">
+        <h2 align="center" style="margin-top: 50px;">ذكرياتنا صوت وصورة 📽️</h2>
+        <div class="grid">
+            <div class="card" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <video controls src="dodo/5.mp4"></video>
+                <div class="caption">أقسمتُ أن أجعلكِ نوراً في قلبي لا ينطفئ، وأن أكون سنداً لكِ لا ينكسر..</div>
+            </div>
+            <div class="card" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <video controls src="dodo/10.mp4"></video>
+                <div class="caption">"لم أعرف الحب الحقيقي إلا بكِ، ولم أجد في الكون مثلكِ"..</div>
+            </div>
+            <div class="card" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <video controls src="dodo/6.mp4"></video>
+                <div class="caption">  أنتِ لستِ فقط خطيبتي، بل أنتِ حبيبتي، وصديقتي، ونصفـي الآخر ..</div>
+            </div>
+            <div class="card" onclick="this.querySelector('.caption').classList.toggle('hidden');">
+                <video controls src="dodo/8.mp4"></video>
+                <div class="caption">  كل لحظة معكِ تجعل قلبي يبتسم، وكل يوم أحبكِ أكثر من الذي قبله ..</div>
+            </div>
+            
+        </div>
+
+        <center style="margin-bottom: 100px;">
+            <a href="https://wa.me/+201004935932?text=بحبك%20يحمودي♥️🫂" class="wa-btn">مستني اشوفك و نكمل كلامنا من هنا 💬</a>
+        </center>
+    </div>
+
+    <audio id="love-song" loop src="your-song.mp3"></audio>
+
+    <script>
+        // دالة إنشاء القلوب المتساقطة
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        setInterval(createHeart, 300);
+
+        const quoteText = '"وجودك في حياتي يجعلني أشعر بالحب كل يوم". ❤️';
+        let i = 0;
+        function typeWriter() {
+            if (i < quoteText.length) {
+                document.getElementById('quote').innerHTML += quoteText.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            } else {
+                document.getElementById('quote').innerHTML += '<span class="cursor">|</span>';
+            }
+        }
+
+        // fade in images once loaded for smooth appearance
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.card img, .card video').forEach(media => {
+                if (media.complete) {
+                    media.classList.add('loaded');
+                } else {
+                    media.addEventListener('loadeddata', () => media.classList.add('loaded'));
+                }
+            });
+        });
+
+        function unlock() {
+            if(document.getElementById('pass').value === '1') {
+                document.getElementById('lock-screen').classList.add('animate__fadeOut');
+                setTimeout(() => {
+                    document.getElementById('lock-screen').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    document.getElementById('love-song').play();
+                    typeWriter();
+                }, 500);
+            } else {
+                alert('حاولي تاني يا روحي..');
+            }
+        }
+
+        function goNext() {
+            document.getElementById('main-content').classList.add('animate__fadeOutLeft');
+            setTimeout(() => {
+                document.getElementById('main-content').style.display = 'none';
+                document.getElementById('video-page').style.display = 'block';
+                document.getElementById('video-page').classList.add('animate__fadeInRight');
+            }, 500);
+        }
+    </script>
+</body>
+</html>
